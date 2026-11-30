@@ -11,4 +11,7 @@ urlpatterns = [
     path("space/<str:space_id>/note/<int:note_id>/delete/", views.delete_note, name="delete_note"),
     path("space/<str:space_id>/file/upload/", views.upload_file, name="upload_file"),
     path("space/<str:space_id>/file/<int:file_id>/delete/", views.delete_file, name="delete_file"),
-]
+    path("space/<str:space_id>/file/<int:file_id>/download/", views.download_file, name="download_file"),
+    path("space/<str:space_id>/note/<int:note_id>/download/", views.download_note, name="download_note"),
+    path("space/<str:space_id>/download/", views.download_all, name="download_all"),
+]

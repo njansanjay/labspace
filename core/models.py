@@ -1,10 +1,26 @@
 from django.db import models
-import os
+from django.utils import timezone
+from calendar import monthrange
+from uuid import uuid4
+from pathlib import Path
+
+
+def six_months_later(value=None):
+    value = value or timezone.now()
+    month_index = value.year * 12 + value.month - 1 + 6
+    year, month = divmod(month_index, 12)
+    month += 1
+    return value.replace(year=year, month=month, day=min(value.day, monthrange(year, month)[1]))
 
 class Space(models.Model):
     space_id = models.CharField(max_length=30, unique=True)
-    password = models.CharField(max_length=128)
+    password = models.CharField(max_length=128, blank=True, default='')
     created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField(default=six_months_later, db_index=True)
+
+    @property
+    def is_expired(self):
+        return self.expires_at <= timezone.now()
 
     def __str__(self):
         return self.space_id
@@ -22,7 +38,7 @@ class Note(models.Model):
         return f"{self.space.space_id} - {self.title}"
 
 def space_upload_path(instance, filename):
-    return f"spaces/{instance.space.space_id}/{filename}"
+    return f"spaces/{instance.space.space_id}/{uuid4().hex}{Path(filename).suffix.lower()}"
 
 class SpaceFile(models.Model):
     FILE_TYPE_CHOICES = (
@@ -51,4 +67,4 @@ class SpaceFile(models.Model):
             if size < 1024.0:
                 return f"{size:.1f} {unit}"
             size /= 1024.0
-        return f"{size:.1f} TB"
+        return f"{size:.1f} TB"

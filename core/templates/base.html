@@ -32,7 +32,7 @@
                 <i class="bi bi-box-seam text-secondary fs-5"></i>
                 <span>LabSpace</span>
             </a>
-            
+
             <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
                 <span class="navbar-toggler-icon"></span>
             </button>
@@ -51,9 +51,8 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="{% url 'exit_space' %}" class="btn btn-minimal-outline btn-sm text-secondary">
-                                Exit
-                            </a>
+                            <form method="post" action="{% url 'exit_space' %}">{% csrf_token %}<button type="submit" class="btn btn-minimal-outline btn-sm text-secondary">
+                                Lock room</button></form>
                         </li>
                     {% else %}
                         <li class="nav-item">
@@ -102,4 +101,3 @@
     {% block js %}{% endblock %}
 </body>
 </html>
-

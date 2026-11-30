@@ -1,58 +1,26 @@
 {% extends 'base.html' %}
-
-{% block title %}LabSpace | Minimal Room Storage{% endblock %}
-
+{% block title %}LabSpace | Your lab work, between computers{% endblock %}
 {% block content %}
-<div class="container py-5">
-    <!-- Minimal Hero -->
-    <div class="row justify-content-center text-center py-4">
-        <div class="col-lg-8 col-xl-7">
-            <span class="badge-minimal mb-3 d-inline-block">
-                Simple &bull; Secure &bull; Fast
-            </span>
-            <h1 class="display-4 fw-bold text-white mb-3 tracking-tight">
-                Private room storage.
-            </h1>
-            <p class="text-secondary mb-4 fs-5">
-                Create a room with an ID and password. Store text, images, and files accessible from anywhere.
-            </p>
-            <div class="d-flex flex-sm-row flex-column justify-content-center gap-2">
-                <a href="{% url 'create_space' %}" class="btn btn-minimal px-4 py-2">
-                    Create Space
-                </a>
-                <a href="{% url 'open_space' %}" class="btn btn-minimal-outline px-4 py-2">
-                    Join Space
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <!-- Minimal Cards -->
-    <div class="row g-3 mt-4">
-        <div class="col-md-4">
-            <div class="minimal-card p-4 h-100">
-                <div class="text-secondary mb-2 fs-5"><i class="bi bi-shield-lock"></i></div>
-                <h6 class="fw-semibold text-white mb-1">Protected Rooms</h6>
-                <p class="text-secondary small mb-0">Hashed password security. Access your content by logging into the same room ID.</p>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="minimal-card p-4 h-100">
-                <div class="text-secondary mb-2 fs-5"><i class="bi bi-file-earmark-text"></i></div>
-                <h6 class="fw-semibold text-white mb-1">Text & Notes</h6>
-                <p class="text-secondary small mb-0">Quickly save notes, text snippets, or code and copy them in one click.</p>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="minimal-card p-4 h-100">
-                <div class="text-secondary mb-2 fs-5"><i class="bi bi-images"></i></div>
-                <h6 class="fw-semibold text-white mb-1">Images & Files</h6>
-                <p class="text-secondary small mb-0">Drag and drop images or documents to store and download anytime.</p>
-            </div>
-        </div>
-    </div>
+<div class="container py-4 py-md-5">
+<div class="row align-items-center g-5 py-4">
+<div class="col-lg-7">
+<span class="badge-minimal mb-4 d-inline-block">NO ACCOUNT. ONE ROOM CODE.</span>
+<h1 class="display-4 fw-bold text-white tracking-tight mb-4">Your lab work.<br><span class="accent-text">Ready on any computer.</span></h1>
+<p class="text-secondary fs-5 mb-4" style="max-width: 540px">Save your code, screenshots, and PDFs during lab. Open them at home with your room code. Keep everything together for six months.</p>
+<div class="d-flex flex-wrap gap-3"><a href="{% url 'create_space' %}" class="btn btn-minimal px-4 py-3">Create a room &rarr;</a><a href="{% url 'open_space' %}" class="btn btn-minimal-outline px-4 py-3">Join with a code</a></div>
+<p class="small text-secondary mt-4">TXT &middot; JPG &middot; JPEG &middot; PNG &middot; PDF &nbsp; / &nbsp; 100 MB per room</p>
 </div>
+<div class="col-lg-5"><div class="minimal-card p-4 p-md-5 sample-room">
+<div class="d-flex justify-content-between mb-4"><span class="small text-secondary">YOUR SEMESTER ROOM</span><span class="badge-minimal">6 months</span></div>
+<div class="h3 font-monospace text-white mb-4">a72f9c4b01de <span class="small text-secondary">↗</span></div>
+<div class="sample-file"><span>01</span><div><strong>experiment-01.txt</strong><small>Your code, saved as text</small></div><span>TXT</span></div>
+<div class="sample-file"><span>02</span><div><strong>output.png</strong><small>The result from your lab computer</small></div><span>PNG</span></div>
+<div class="sample-file"><span>03</span><div><strong>lab-manual.pdf</strong><small>All your references in one place</small></div><span>PDF</span></div>
+<p class="small text-secondary mt-4 mb-0">Example room &middot; Your code is generated when you create one.</p>
+</div></div></div>
+<div class="row g-3 mt-4">
+<div class="col-md-4"><div class="minimal-card p-4 h-100"><span class="accent-text small">01 / CREATE</span><h2 class="h6 text-white mt-3">A code instead of an account</h2><p class="text-secondary small mb-0">Create a room and keep its unique code. Add a password if you want one.</p></div></div>
+<div class="col-md-4"><div class="minimal-card p-4 h-100"><span class="accent-text small">02 / SAVE</span><h2 class="h6 text-white mt-3">From lab computer to laptop</h2><p class="text-secondary small mb-0">Upload files or paste code. Enter the same room code on another device to download your work.</p></div></div>
+<div class="col-md-4"><div class="minimal-card p-4 h-100"><span class="accent-text small">03 / FINISH</span><h2 class="h6 text-white mt-3">One room, one semester</h2><p class="text-secondary small mb-0">All contents share a six-month expiry date. Download everything before the room is deleted.</p></div></div>
+</div></div>
 {% endblock %}
-

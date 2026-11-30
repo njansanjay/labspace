@@ -1,78 +1,18 @@
 {% extends 'base.html' %}
-
-{% block title %}Create Room | LabSpace{% endblock %}
-
+{% block title %}Create a room | LabSpace{% endblock %}
 {% block content %}
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6 col-lg-5 col-xl-4">
-            <div class="minimal-card p-4">
-                <div class="mb-4">
-                    <h4 class="fw-bold text-white mb-1">Create Space</h4>
-                    <p class="text-secondary small mb-0">Set an ID and password to create a room.</p>
-                </div>
-
-                <form method="post" novalidate>
-                    {% csrf_token %}
-
-                    {% if form.non_field_errors %}
-                        <div class="alert alert-danger py-2 px-3 mb-3 small rounded-2" role="alert">
-                            {% for error in form.non_field_errors %}
-                                <div>{{ error }}</div>
-                            {% endfor %}
-                        </div>
-                    {% endif %}
-
-                    <div class="mb-3">
-                        <label for="{{ form.space_id.id_for_label }}" class="form-label fw-medium text-secondary small">
-                            {{ form.space_id.label }}
-                        </label>
-                        {{ form.space_id }}
-                        {% if form.space_id.errors %}
-                            <div class="text-danger small mt-1">
-                                {% for error in form.space_id.errors %}{{ error }}{% endfor %}
-                            </div>
-                        {% endif %}
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="{{ form.password.id_for_label }}" class="form-label fw-medium text-secondary small">
-                            {{ form.password.label }}
-                        </label>
-                        {{ form.password }}
-                        {% if form.password.errors %}
-                            <div class="text-danger small mt-1">
-                                {% for error in form.password.errors %}{{ error }}{% endfor %}
-                            </div>
-                        {% endif %}
-                    </div>
-
-                    <div class="mb-4">
-                        <label for="{{ form.confirm_password.id_for_label }}" class="form-label fw-medium text-secondary small">
-                            {{ form.confirm_password.label }}
-                        </label>
-                        {{ form.confirm_password }}
-                        {% if form.confirm_password.errors %}
-                            <div class="text-danger small mt-1">
-                                {% for error in form.confirm_password.errors %}{{ error }}{% endfor %}
-                            </div>
-                        {% endif %}
-                    </div>
-
-                    <button type="submit" class="btn btn-minimal w-100">
-                        Create Space
-                    </button>
-                </form>
-
-                <div class="mt-4 pt-3 border-top border-dark text-center">
-                    <span class="text-secondary small">Already created?</span>
-                    <a href="{% url 'open_space' %}" class="text-white small text-decoration-none ms-1">
-                        Join space &rarr;
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+<div class="container py-5"><div class="row justify-content-center"><div class="col-md-7 col-lg-5">
+<div class="minimal-card p-4 p-md-5">
+<span class="badge-minimal mb-3 d-inline-block">A room for your semester</span>
+<h1 class="h3 fw-bold text-white">Create a room</h1>
+<p class="text-secondary small">We will generate a unique room code. Use it on any computer to open your files.</p>
+<form method="post">{% csrf_token %}
+{% for error in form.non_field_errors %}<p class="text-danger" role="alert">{{ error }}</p>{% endfor %}
+{% for field in form %}<div class="mb-3"><label for="{{ field.id_for_label }}" class="form-label small">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<p class="text-danger small">{{ error }}</p>{% endfor %}</div>{% endfor %}
+<p class="text-secondary small">Leave both fields empty for a passwordless room. Anyone with its code can access and change its contents.</p>
+<div class="expiry-notice small mb-4">Your room expires six calendar months after creation. Download your work before that date.</div>
+<button class="btn btn-minimal w-100" type="submit">Create room &rarr;</button>
+</form>
+<p class="small text-secondary mt-4 mb-0">Already have a code? <a class="text-white" href="{% url 'open_space' %}">Join a room</a></p>
+</div></div></div></div>
 {% endblock %}
-
