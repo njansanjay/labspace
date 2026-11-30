@@ -4,7 +4,7 @@ Temporary room storage for moving lab work between computers without signing int
 
 ## Features
 
-- Unique random 12-character room codes; no account required.
+- Unique random 12-character room codes and optional room names (for example, S3 Java Lab); no account required.
 - Optional hashed room passwords; browser sessions end on browser close or **Lock room**.
 - TXT, JPG, JPEG, PNG, and PDF uploads, with server-side validation.
 - Paste code or notes without losing indentation, then download them as UTF-8 TXT files.
@@ -95,9 +95,9 @@ The [cleanup workflow](.github/workflows/cleanup.yml) sends an authenticated POS
 
 GitHub schedules can be delayed, and scheduled workflows in public repositories can be disabled after 60 days without repository activity. Check Actions during the semester and re-enable the schedule if necessary. Supabase pausing can also prevent cleanup until you resume the project. Room access is checked against its expiry on every request regardless of cleanup timing.
 
-### 4. Connect the project page
+### 4. Public homepage
 
-Set `window.LABSPACE_APP_URL` in [docs/config.js](docs/config.js) to the actual HTTPS Render app URL and push it. This public URL is safe to share. The GitHub Pages button will then open the working app.
+The app homepage shows create and join forms immediately. [The GitHub Pages entry](docs/index.html) redirects directly to https://labspace.onrender.com/ with no extra landing page. If the server address changes, update the redirect, canonical link, fallback link, and script in that file.
 
 ### Verify the cloud connection
 
@@ -115,7 +115,7 @@ Basic create/join throttling is per process and client address and resets on res
 
 ## GitHub Pages
 
-The project page is available at https://njansanjay.github.io/labspace/. Publishing uses **Settings > Pages > Deploy from a branch > main > /docs**. It remains a project page until the real app URL is configured.
+The address https://njansanjay.github.io/labspace/ redirects to the app. Publishing uses **Settings > Pages > Deploy from a branch > main > /docs**.
 
 ## Configuration
 

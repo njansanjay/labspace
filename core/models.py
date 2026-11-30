@@ -14,6 +14,7 @@ def six_months_later(value=None):
 
 class Space(models.Model):
     space_id = models.CharField(max_length=30, unique=True)
+    name = models.CharField(max_length=80, blank=True, default='')
     password = models.CharField(max_length=128, blank=True, default='')
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField(default=six_months_later, db_index=True)
@@ -23,7 +24,7 @@ class Space(models.Model):
         return self.expires_at <= timezone.now()
 
     def __str__(self):
-        return self.space_id
+        return f'{self.name} ({self.space_id})' if self.name else self.space_id
 
 class Note(models.Model):
     space = models.ForeignKey(Space, on_delete=models.CASCADE, related_name='notes')

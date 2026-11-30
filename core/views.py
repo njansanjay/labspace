@@ -80,7 +80,8 @@ def unlock(request, space):
 
 
 def home(request):
-    return render(request, 'core/home.html')
+    return render(request, 'core/home.html', {'create_form': CreateSpaceForm(),
+                                             'join_form': OpenSpaceForm(auto_id='join_%s')})
 
 
 @never_cache
@@ -95,6 +96,7 @@ def create_space(request):
                 try:
                     with transaction.atomic():
                         space = Space.objects.create(space_id=secrets.token_hex(6),
+                            name=form.cleaned_data['name'],
                             password=make_password(password) if password else '')
                     break
                 except IntegrityError:

@@ -70,6 +70,29 @@ class RoomTests(TestCase):
         self.assertTrue(check_password('test', room.password))
         self.assertNotEqual(room.password, 'test')
 
+    def test_room_name_persists_after_join_and_is_escaped(self):
+        self.client.post(reverse('create_space'), {'name': 'S3 Java Lab <script>'})
+        room = Space.objects.get(space_id=self.client.session['space_id'])
+        self.assertEqual(room.name, 'S3 Java Lab <script>')
+        visitor = Client()
+        visitor.post(reverse('open_space'), {'space_id': room.space_id})
+        page = visitor.get(reverse('dashboard', kwargs={'space_id': room.space_id}))
+        self.assertContains(page, 'S3 Java Lab &lt;script&gt;')
+        self.assertNotContains(page, 'S3 Java Lab <script>')
+
+    def test_room_name_limit_and_existing_unnamed_room(self):
+        before = Space.objects.count()
+        self.assertEqual(self.client.post(reverse('create_space'), {'name': 'x' * 81}).status_code, 200)
+        self.assertEqual(Space.objects.count(), before)
+        self.assertContains(self.client.get(self.url('dashboard')), 'Untitled room')
+
+    def test_home_has_create_and_join_forms_without_duplicate_ids(self):
+        page = self.client.get(reverse('home'))
+        self.assertContains(page, 'action="/create/"')
+        self.assertContains(page, 'action="/open/"')
+        self.assertContains(page, 'id="join_password"')
+        self.assertContains(page, 'id="id_password"', count=1)
+
     def test_join_from_another_device(self):
         self.upload()
         visitor = Client()

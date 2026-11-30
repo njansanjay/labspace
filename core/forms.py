@@ -10,6 +10,8 @@ def text_input(placeholder):
 
 
 class CreateSpaceForm(forms.Form):
+    name = forms.CharField(required=False, max_length=80, label='Room name (optional)',
+        widget=text_input('e.g. S3 Java Lab'))
     password = forms.CharField(required=False, max_length=128, strip=False, label='Password (optional)',
         widget=forms.PasswordInput(attrs={'class': 'form-control minimal-input', 'autocomplete': 'new-password'}))
     confirm_password = forms.CharField(required=False, max_length=128, strip=False, label='Confirm password',
@@ -34,7 +36,7 @@ class OpenSpaceForm(forms.Form):
 class NoteForm(forms.Form):
     title = forms.CharField(max_length=200, required=False, widget=text_input('e.g. Experiment 01'))
     content = forms.CharField(strip=False, max_length=1024 * 1024,
-        widget=forms.Textarea(attrs={'class': 'form-control minimal-input', 'rows': 8,
+        widget=forms.Textarea(attrs={'class': 'form-control minimal-input', 'rows': 5,
                                     'placeholder': 'Paste your code or lab notes here...'}))
 
 

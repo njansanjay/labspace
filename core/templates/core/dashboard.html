@@ -1,39 +1,32 @@
-{% extends 'base.html' %}
+﻿{% extends 'base.html' %}
 {% load static %}
-{% block title %}Room {{ space.space_id }} | LabSpace{% endblock %}
+{% block title %}{{ space.name|default:space.space_id }} | LabSpace{% endblock %}
 {% block content %}
-<div class="container py-3">
-<div class="minimal-card p-4 mb-4">
-<div class="d-flex justify-content-between flex-wrap gap-3">
-<div><p class="text-secondary small mb-1">YOUR ROOM CODE</p><h1 class="h3 text-white font-monospace" id="roomCode">{{ space.space_id }}</h1><span class="badge-minimal">{% if space.password %}Password protected{% else %}Code access only{% endif %}</span></div>
-<div class="d-flex align-items-start gap-2 flex-wrap"><button class="btn btn-minimal-outline btn-sm" type="button" id="copyCode">Copy code</button><a class="btn btn-minimal-secondary btn-sm" href="{% url 'download_all' space_id=space.space_id %}">Download all (.zip)</a></div>
-</div>
-<div class="expiry-notice mt-4 small"><strong>Expires {{ space.expires_at|date:"d M Y, H:i" }} UTC</strong> &middot; {{ space.expires_at|timeuntil }} remaining.<br>All files and notes share this date, including new uploads. Save your room code and download your work before expiry.</div>
-<div class="d-flex justify-content-between small text-secondary mt-3"><span>{{ usage_mb }} MB of 100 MB used</span><span>{{ files.count }} files &middot; {{ notes.count }} notes</span></div>
-<progress class="room-progress mt-2" max="100" value="{{ usage_percent }}" aria-label="Storage used">{{ usage_percent }}%</progress>
-</div>
-<div class="row g-3 mb-4">
-<div class="col-lg-6"><div class="minimal-card p-4 h-100"><h2 class="h6 text-white">Upload your files</h2><p class="text-secondary small">TXT, JPG, JPEG, PNG, PDF &middot; Up to 20 MB each</p>
+<section class="room-heading">
+<div><p class="eyebrow">{% if space.password %}PRIVATE ROOM{% else %}CODE ACCESS{% endif %}</p><h1>{{ space.name|default:'Untitled room' }}</h1><div class="code-line"><code id="roomCode">{{ space.space_id }}</code><button class="text-button" type="button" id="copyCode">Copy code</button></div></div>
+<a class="button" href="{% url 'download_all' space_id=space.space_id %}">Download all .zip</a>
+</section>
+<div class="room-meta"><span>Expires {{ space.expires_at|date:"d M Y" }}</span><span>{{ usage_mb }} / 100 MB · {{ files.count }} files · {{ notes.count }} notes</span></div>
+<progress class="room-progress" max="100" value="{{ usage_percent }}" aria-label="Storage used">{{ usage_percent }}%</progress>
+<div class="workspace-grid">
+<section class="panel"><h2>Upload files</h2><p class="hint">TXT, JPG, JPEG, PNG or PDF · 20 MB each</p>
 <form method="post" action="{% url 'upload_file' space_id=space.space_id %}" enctype="multipart/form-data" id="uploadForm">{% csrf_token %}
-<label class="upload-dropzone-minimal d-block" id="dropzone" for="fileInput"><span class="text-white small d-block mb-2">Choose files or drop them here</span><input class="form-control minimal-input" type="file" name="file" id="fileInput" multiple accept=".txt,.jpg,.jpeg,.png,.pdf" required></label>
-<p id="selectedFiles" class="text-secondary small mt-2" aria-live="polite"></p><button class="btn btn-minimal btn-sm mt-2" type="submit">Upload files</button></form>
-</div></div>
-<div class="col-lg-6"><div class="minimal-card p-4 h-100"><h2 class="h6 text-white">Paste code or text</h2>
-<form method="post" action="{% url 'add_note' space_id=space.space_id %}">{% csrf_token %}
-<label class="small text-secondary mb-1" for="{{ note_form.title.id_for_label }}">Title (optional)</label>{{ note_form.title }}
-<label class="small text-secondary mt-2 mb-1" for="{{ note_form.content.id_for_label }}">Your text</label>{{ note_form.content }}
-<button class="btn btn-minimal btn-sm mt-3" type="submit">Save text</button></form></div></div>
+<label class="dropzone" id="dropzone" for="fileInput"><span>Choose files or drop here</span><input type="file" name="file" id="fileInput" multiple accept=".txt,.jpg,.jpeg,.png,.pdf" required></label>
+<p id="selectedFiles" class="hint" aria-live="polite"></p><button class="button primary" type="submit">Upload</button></form></section>
+<section class="panel"><h2>Save text</h2><form method="post" action="{% url 'add_note' space_id=space.space_id %}">{% csrf_token %}
+<div class="field"><label for="{{ note_form.title.id_for_label }}">Title (optional)</label>{{ note_form.title }}</div>
+<div class="field"><label class="sr-only" for="{{ note_form.content.id_for_label }}">Your text</label>{{ note_form.content }}</div>
+<button class="button primary" type="submit">Save text</button></form></section>
 </div>
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3"><h2 class="h5 text-white mb-0">Room contents</h2><div class="d-flex flex-wrap gap-2"><label class="visually-hidden" for="categoryFilter">File type</label><select class="form-select minimal-input w-auto" id="categoryFilter"><option value="all">Everything</option><option value="note">Notes</option><option value="image">Images</option><option value="file">Files</option></select><label class="visually-hidden" for="searchInput">Search your files</label><input type="search" class="form-control minimal-input w-auto" id="searchInput" placeholder="Search your files..."></div></div>
-<div class="row g-3" id="contentGrid">
-{% for note in notes %}<div class="col-md-6 col-lg-4 item-wrapper" data-category="note" data-search="{{ note.title }} {{ note.content }}"><article class="item-card-minimal"><span class="badge-minimal align-self-start mb-3">TEXT NOTE</span><h3 class="h6 text-white text-break">{{ note.title }}</h3><details class="mb-3"><summary class="small text-secondary">Read text</summary><pre class="note-content mt-2">{{ note.content }}</pre></details><div class="d-flex flex-wrap gap-2 mt-auto"><a class="btn btn-minimal-outline btn-sm" href="{% url 'download_note' space_id=space.space_id note_id=note.id %}">Save .txt</a><form method="post" action="{% url 'delete_note' space_id=space.space_id note_id=note.id %}" class="delete-form">{% csrf_token %}<button class="btn btn-minimal-outline btn-sm" type="submit">Delete</button></form></div></article></div>{% endfor %}
-{% for item in files %}<div class="col-md-6 col-lg-4 item-wrapper" data-category="{% if item.file_type == 'image' %}image{% else %}file{% endif %}" data-search="{{ item.filename }}"><article class="item-card-minimal"><div class="d-flex justify-content-between mb-3"><span class="badge-minimal">{{ item.get_file_type_display }}</span><small class="text-secondary">{{ item.formatted_size }}</small></div>
-{% if item.file_type == 'image' %}<a href="{% url 'download_file' space_id=space.space_id file_id=item.id %}?preview=1" target="_blank" rel="noopener"><img class="img-preview-minimal" src="{% url 'download_file' space_id=space.space_id file_id=item.id %}?preview=1" loading="lazy" alt="{{ item.filename }}"></a>{% else %}<div class="file-placeholder">{% if item.file_type == 'text' %}TXT{% else %}PDF{% endif %}</div>{% endif %}
-<h3 class="h6 text-white text-break mt-3">{{ item.filename }}</h3><p class="text-secondary small">{{ item.uploaded_at|date:"d M Y" }}</p><div class="d-flex gap-2 mt-auto"><a class="btn btn-minimal-outline btn-sm" href="{% url 'download_file' space_id=space.space_id file_id=item.id %}">Download</a><form method="post" action="{% url 'delete_file' space_id=space.space_id file_id=item.id %}" class="delete-form">{% csrf_token %}<button class="btn btn-minimal-outline btn-sm" type="submit">Delete</button></form></div></article></div>{% endfor %}
+<section class="contents"><div class="contents-heading"><h2>Files &amp; notes</h2><div class="filters"><label class="sr-only" for="categoryFilter">File type</label><select id="categoryFilter"><option value="all">Everything</option><option value="note">Notes</option><option value="image">Images</option><option value="file">Files</option></select><label class="sr-only" for="searchInput">Search your files</label><input type="search" id="searchInput" placeholder="Search..."></div></div>
+<div id="contentGrid" class="content-list">
+{% for note in notes %}<article class="item-wrapper content-row" data-category="note" data-search="{{ note.title }} {{ note.content }}"><span class="file-kind">NOTE</span><div class="item-info"><h3>{{ note.title }}</h3><details><summary>Read text</summary><pre class="note-content">{{ note.content }}</pre></details></div><div class="item-actions"><a href="{% url 'download_note' space_id=space.space_id note_id=note.id %}">Save .txt</a><form method="post" action="{% url 'delete_note' space_id=space.space_id note_id=note.id %}" class="delete-form">{% csrf_token %}<button class="text-button danger" type="submit">Delete</button></form></div></article>{% endfor %}
+{% for item in files %}<article class="item-wrapper content-row" data-category="{% if item.file_type == 'image' %}image{% else %}file{% endif %}" data-search="{{ item.filename }}"><span class="file-kind">{% if item.file_type == 'image' %}IMG{% elif item.file_type == 'text' %}TXT{% else %}PDF{% endif %}</span><div class="item-info"><h3>{{ item.filename }}</h3><span class="hint">{{ item.formatted_size }}</span>{% if item.file_type == 'image' %}<details><summary>Preview</summary><a href="{% url 'download_file' space_id=space.space_id file_id=item.id %}?preview=1" target="_blank" rel="noopener"><img class="image-preview" src="{% url 'download_file' space_id=space.space_id file_id=item.id %}?preview=1" loading="lazy" alt="{{ item.filename }}"></a></details>{% endif %}</div><div class="item-actions"><a href="{% url 'download_file' space_id=space.space_id file_id=item.id %}">Download</a><form method="post" action="{% url 'delete_file' space_id=space.space_id file_id=item.id %}" class="delete-form">{% csrf_token %}<button class="text-button danger" type="submit">Delete</button></form></div></article>{% endfor %}
 </div>
-<p class="minimal-card text-center text-secondary p-5 mt-3" id="emptyState" {% if files or notes %}hidden{% endif %}>Your room is ready. Upload your first file or paste your code above.</p>
-<p class="text-center text-secondary p-4" id="noResults" hidden>No matching files or notes.</p>
-<p id="feedback" class="small accent-text mt-3" role="status"></p>
-</div>
+<p class="empty-state" id="emptyState" {% if files or notes %}hidden{% endif %}>Nothing here yet. Upload a file or save some text.</p>
+<p class="empty-state" id="noResults" hidden>No matching files or notes.</p>
+<p id="feedback" class="hint" role="status"></p>
+</section>
+<p class="hint expiry-hint">Everything in this room shares the same expiry date. Download your work before then.</p>
 {% endblock %}
 {% block js %}<script src="{% static 'js/room.js' %}" defer></script>{% endblock %}

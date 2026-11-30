@@ -1,26 +1,18 @@
-{% extends 'base.html' %}
-{% block title %}LabSpace | Your lab work, between computers{% endblock %}
+﻿{% extends 'base.html' %}
+{% block title %}LabSpace{% endblock %}
 {% block content %}
-<div class="container py-4 py-md-5">
-<div class="row align-items-center g-5 py-4">
-<div class="col-lg-7">
-<span class="badge-minimal mb-4 d-inline-block">NO ACCOUNT. ONE ROOM CODE.</span>
-<h1 class="display-4 fw-bold text-white tracking-tight mb-4">Your lab work.<br><span class="accent-text">Ready on any computer.</span></h1>
-<p class="text-secondary fs-5 mb-4" style="max-width: 540px">Save your code, screenshots, and PDFs during lab. Open them at home with your room code. Keep everything together for six months.</p>
-<div class="d-flex flex-wrap gap-3"><a href="{% url 'create_space' %}" class="btn btn-minimal px-4 py-3">Create a room &rarr;</a><a href="{% url 'open_space' %}" class="btn btn-minimal-outline px-4 py-3">Join with a code</a></div>
-<p class="small text-secondary mt-4">TXT &middot; JPG &middot; JPEG &middot; PNG &middot; PDF &nbsp; / &nbsp; 100 MB per room</p>
+<section class="home-heading"><p class="eyebrow">A SMALL SPACE FOR YOUR SEMESTER</p><h1>Save here. Open anywhere.</h1><p class="quiet">No account. Just a room code.</p></section>
+<div class="entry-grid">
+<section class="panel"><h2>Create a room</h2><p class="quiet">Start a fresh space for your lab.</p>
+<form method="post" action="{% url 'create_space' %}">{% csrf_token %}
+{% include 'core/fields.html' with form=create_form %}
+<p class="hint">Password is optional. Without one, anyone with the code can edit this room.</p>
+<button class="button primary full" type="submit">Create room</button>
+</form></section>
+<section class="panel"><h2>Join a room</h2><p class="quiet">Pick up where you left off.</p>
+<form method="post" action="{% url 'open_space' %}">{% csrf_token %}
+{% include 'core/fields.html' with form=join_form %}
+<button class="button full" type="submit">Open room</button>
+</form><p class="hint">Keep your room code. All contents expire six months after creation.</p></section>
 </div>
-<div class="col-lg-5"><div class="minimal-card p-4 p-md-5 sample-room">
-<div class="d-flex justify-content-between mb-4"><span class="small text-secondary">YOUR SEMESTER ROOM</span><span class="badge-minimal">6 months</span></div>
-<div class="h3 font-monospace text-white mb-4">a72f9c4b01de <span class="small text-secondary">↗</span></div>
-<div class="sample-file"><span>01</span><div><strong>experiment-01.txt</strong><small>Your code, saved as text</small></div><span>TXT</span></div>
-<div class="sample-file"><span>02</span><div><strong>output.png</strong><small>The result from your lab computer</small></div><span>PNG</span></div>
-<div class="sample-file"><span>03</span><div><strong>lab-manual.pdf</strong><small>All your references in one place</small></div><span>PDF</span></div>
-<p class="small text-secondary mt-4 mb-0">Example room &middot; Your code is generated when you create one.</p>
-</div></div></div>
-<div class="row g-3 mt-4">
-<div class="col-md-4"><div class="minimal-card p-4 h-100"><span class="accent-text small">01 / CREATE</span><h2 class="h6 text-white mt-3">A code instead of an account</h2><p class="text-secondary small mb-0">Create a room and keep its unique code. Add a password if you want one.</p></div></div>
-<div class="col-md-4"><div class="minimal-card p-4 h-100"><span class="accent-text small">02 / SAVE</span><h2 class="h6 text-white mt-3">From lab computer to laptop</h2><p class="text-secondary small mb-0">Upload files or paste code. Enter the same room code on another device to download your work.</p></div></div>
-<div class="col-md-4"><div class="minimal-card p-4 h-100"><span class="accent-text small">03 / FINISH</span><h2 class="h6 text-white mt-3">One room, one semester</h2><p class="text-secondary small mb-0">All contents share a six-month expiry date. Download everything before the room is deleted.</p></div></div>
-</div></div>
 {% endblock %}

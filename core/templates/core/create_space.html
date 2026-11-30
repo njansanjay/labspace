@@ -1,18 +1,5 @@
-{% extends 'base.html' %}
+﻿{% extends 'base.html' %}
 {% block title %}Create a room | LabSpace{% endblock %}
-{% block content %}
-<div class="container py-5"><div class="row justify-content-center"><div class="col-md-7 col-lg-5">
-<div class="minimal-card p-4 p-md-5">
-<span class="badge-minimal mb-3 d-inline-block">A room for your semester</span>
-<h1 class="h3 fw-bold text-white">Create a room</h1>
-<p class="text-secondary small">We will generate a unique room code. Use it on any computer to open your files.</p>
-<form method="post">{% csrf_token %}
-{% for error in form.non_field_errors %}<p class="text-danger" role="alert">{{ error }}</p>{% endfor %}
-{% for field in form %}<div class="mb-3"><label for="{{ field.id_for_label }}" class="form-label small">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<p class="text-danger small">{{ error }}</p>{% endfor %}</div>{% endfor %}
-<p class="text-secondary small">Leave both fields empty for a passwordless room. Anyone with its code can access and change its contents.</p>
-<div class="expiry-notice small mb-4">Your room expires six calendar months after creation. Download your work before that date.</div>
-<button class="btn btn-minimal w-100" type="submit">Create room &rarr;</button>
-</form>
-<p class="small text-secondary mt-4 mb-0">Already have a code? <a class="text-white" href="{% url 'open_space' %}">Join a room</a></p>
-</div></div></div></div>
-{% endblock %}
+{% block content %}<section class="panel single-panel"><a class="back-link" href="{% url 'home' %}">&larr; Home</a><h1>Create a room</h1>
+<form method="post">{% csrf_token %}{% include 'core/fields.html' %}<p class="hint">Password is optional. This room and everything inside expire in six months.</p><button class="button primary full" type="submit">Create room</button></form>
+</section>{% endblock %}
