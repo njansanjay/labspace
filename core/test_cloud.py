@@ -101,11 +101,9 @@ class ObjectStorageFlowTests(TestCase):
         self.assertContains(self.client.get(self.url('dashboard')), 'lab.txt')
         response = self.client.get(self.url('download_file', file_id=item.pk))
         self.assertEqual(b''.join(response.streaming_content), b'print(42)')
-        response.close()
         response = self.client.get(self.url('download_all'))
         with zipfile.ZipFile(io.BytesIO(b''.join(response.streaming_content))) as archive:
             self.assertEqual(archive.read(archive.namelist()[0]), b'print(42)')
-        response.close()
         self.room.expires_at = timezone.now() - timedelta(seconds=1)
         self.room.save()
         call_command('cleanup_expired_rooms', stdout=io.StringIO())

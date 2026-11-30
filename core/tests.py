@@ -45,10 +45,8 @@ class RoomTests(TestCase):
         return (client or self.client).post(self.url('upload_file'), {'file': SimpleUploadedFile(name, content)})
 
     def contents(self, response):
-        try:
-            return b''.join(response.streaming_content)
-        finally:
-            response.close()
+        # Django's test client closes the response when its iterator is consumed.
+        return b''.join(response.streaming_content)
 
     def test_create_passwordless_room_with_generated_unique_codes(self):
         codes = set()
