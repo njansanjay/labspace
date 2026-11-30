@@ -1,2 +1,2 @@
-// Set to the deployed Django app URL once server hosting is configured.
-window.LABSPACE_APP_URL = '';
+// Public app URL; credentials belong only in the server environment.
+window.LABSPACE_APP_URL = 'https://labspace.onrender.com';
