@@ -49,7 +49,7 @@ form { margin: 0; }
 }
 .site-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
 .brand { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 500; letter-spacing: -.6px; text-decoration: none; }
-.brand-mark { width: 21px; height: 21px; border: 1px solid var(--border); border-radius: 50%; font-size: 8px; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); font-weight: 400; letter-spacing: 0; }
+.brand-mark { display: block; width: 21px; height: 21px; flex-shrink: 0; }
 .site-header nav { display: flex; gap: 14px; align-items: center; font-size: 11px; white-space: nowrap; }
 .site-header nav a { text-decoration: none; color: var(--muted); }
 .site-header nav .text-button { font-size: 11px; }
@@ -131,9 +131,8 @@ summary { font-size: 10px; color: var(--muted); margin-top: 6px; }
 @media (max-width: 520px) {
   body { padding: 28px 20px; }
   .app-shell { padding: 25px 22px; border-radius: 38px; }
-  .site-header { margin-bottom: 24px; gap: 10px; }
+  .site-header { margin-bottom: 24px; gap: 10px; flex-wrap: wrap; }
   .brand { font-size: 17px; }
-  .brand-mark { display: none; }
   .site-header nav { gap: 12px; font-size: 10px; }
   .site-header nav .text-button { font-size: 10px; }
   .home-heading { padding: 22px 18px 16px; }
