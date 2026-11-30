@@ -2,6 +2,7 @@ import io
 import secrets
 import tempfile
 import zipfile
+import logging
 from pathlib import Path
 from functools import wraps
 
@@ -12,13 +13,36 @@ from django.core.cache import cache
 from django.db import IntegrityError, transaction
 from django.db.models import Sum
 from django.http import FileResponse, Http404, HttpResponse
+from django.http import JsonResponse
+from django.core.management import call_command
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.crypto import salted_hmac
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
+from django.views.decorators.csrf import csrf_exempt
 
 from .forms import CreateSpaceForm, NoteForm, OpenSpaceForm, SpaceFileForm
 from .models import Note, Space, SpaceFile
+
+
+@csrf_exempt
+@require_POST
+@never_cache
+def cleanup_rooms(request):
+    token = settings.CLEANUP_TOKEN
+    if len(token) < 32:
+        return JsonResponse({'error': 'Scheduled cleanup is not configured.'}, status=503)
+    supplied = request.headers.get('Authorization', '')
+    if not secrets.compare_digest(supplied.encode(), ('Bearer ' + token).encode()):
+        return JsonResponse({'error': 'Unauthorized.'}, status=403)
+    try:
+        output = io.StringIO()
+        call_command('cleanup_expired_rooms', stdout=output)
+        call_command('clearsessions', stdout=output)
+    except Exception as error:
+        logging.getLogger(__name__).error('Scheduled cleanup failed (%s).', type(error).__name__)
+        return JsonResponse({'error': 'Cleanup failed; retry later.'}, status=503)
+    return JsonResponse({'result': output.getvalue().strip()})
 
 
 def limited(request, action, maximum):

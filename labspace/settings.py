@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 
 # Load environment variables from .env if present
 load_dotenv()
@@ -9,6 +10,7 @@ load_dotenv()
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = Path(os.getenv('DATA_DIR', BASE_DIR))
+USE_SUPABASE = os.getenv('USE_SUPABASE', 'False').lower() in ('true', '1', 't')
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.getenv('SECRET_KEY', 'local-development-only-change-before-hosting')
@@ -70,7 +72,8 @@ WSGI_APPLICATION = 'labspace.wsgi.application'
 DATABASE_URL = os.getenv('DATABASE_URL')
 if DATABASE_URL:
     DATABASES = {
-        'default': dj_database_url.parse(DATABASE_URL, conn_max_age=600)
+        'default': dj_database_url.parse(DATABASE_URL, conn_max_age=60, conn_health_checks=True,
+                                        ssl_require=USE_SUPABASE)
     }
 else:
     DATABASES = {
@@ -81,6 +84,13 @@ else:
         }
     }
 
+
+if USE_SUPABASE:
+    if DATABASES['default']['ENGINE'] != 'django.db.backends.postgresql':
+        raise ImproperlyConfigured('Supabase requires a PostgreSQL DATABASE_URL from Connect > Session pooler.')
+    # Keep room records and Django sessions out of the public Data API schema.
+    DATABASES['default'].setdefault('OPTIONS', {})['options'] = '-c search_path=labspace'
+    DATABASES['default']['DISABLE_SERVER_SIDE_CURSORS'] = True
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
@@ -114,12 +124,17 @@ STORAGES = {
     'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
 }
 
+if USE_SUPABASE:
+    from .cloud import supabase_storage
+    STORAGES['default'] = supabase_storage(os.environ)
+
 # Media Files Storage (Local or Cloud Storage)
 MEDIA_URL = '/media/'
 MEDIA_ROOT = DATA_DIR / 'media'
 
 MAX_FILE_BYTES = 20 * 1024 * 1024
 MAX_ROOM_BYTES = 100 * 1024 * 1024
+CLEANUP_TOKEN = os.getenv('CLEANUP_TOKEN', '')
 DATA_UPLOAD_MAX_NUMBER_FILES = 100
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = 'Lax'

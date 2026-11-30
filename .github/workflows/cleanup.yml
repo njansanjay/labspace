@@ -1,0 +1,24 @@
+name: Clean up expired rooms
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request authenticated storage cleanup
+        env:
+          LABSPACE_APP_URL: ${{ secrets.LABSPACE_APP_URL }}
+          LABSPACE_CLEANUP_TOKEN: ${{ secrets.LABSPACE_CLEANUP_TOKEN }}
+        run: |
+          if [ -z "$LABSPACE_APP_URL" ] || [ -z "$LABSPACE_CLEANUP_TOKEN" ]; then
+            echo "Configure LABSPACE_APP_URL and LABSPACE_CLEANUP_TOKEN repository secrets to enable daily cleanup."
+            exit 0
+          fi
+          curl --proto '=https' --fail --silent --show-error --max-time 180 \
+            --retry 2 --retry-delay 20 --request POST \
+            --header "Authorization: Bearer $LABSPACE_CLEANUP_TOKEN" \
+            "${LABSPACE_APP_URL%/}/maintenance/cleanup/"
