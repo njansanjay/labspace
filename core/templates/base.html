@@ -27,6 +27,7 @@
   <main class="page">{% if messages %}<div class="messages" aria-live="polite">{% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}</div>{% endif %}{% block content %}{% endblock %}</main>
   </div>
   <footer class="site-footer"><span>TXT · images · PDF<small>20 MB per file / 100 MB per room</small></span><span class="footer-mark" aria-hidden="true">↗</span></footer>
+  {% block credit %}{% endblock %}
   {% block js %}{% endblock %}
 </body>
 </html>

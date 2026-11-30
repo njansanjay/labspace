@@ -182,6 +182,9 @@ summary { font-size: 10px; color: var(--muted); margin-top: 6px; }
   box-shadow: 3px 3px 6px var(--shadow), -3px -3px 6px var(--light);
 }
 .theme-toggle:active { box-shadow: var(--inset); }
+.project-credit { margin: 24px auto 0; text-align: center; color: var(--muted); font-size: 11px; }
+.project-credit a { text-decoration: none; }
+.project-credit a:hover { text-decoration: underline; }
 .sun-icon { display: none; }
 [data-theme="dark"] .sun-icon { display: block; }
 [data-theme="dark"] .moon-icon { display: none; }
