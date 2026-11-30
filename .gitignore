@@ -17,6 +17,9 @@ staticfiles/
 # Environment & Secrets
 .env
 
+# Local Supabase credentials
+/supabase/
+
 # IDE / System
 .vscode/
 .idea/
