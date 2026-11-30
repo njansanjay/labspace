@@ -1,4 +1,4 @@
-﻿{% extends 'base.html' %}
+{% extends 'base.html' %}
 {% block title %}Join a room | LabSpace{% endblock %}
 {% block content %}<section class="panel single-panel"><a class="back-link" href="{% url 'home' %}">&larr; Home</a><h1>Join a room</h1>
 <form method="post">{% csrf_token %}{% include 'core/fields.html' %}<button class="button primary full" type="submit">Open room</button></form>

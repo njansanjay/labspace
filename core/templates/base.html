@@ -1,25 +1,27 @@
-﻿{% load static %}
+{% load static %}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#191b18">
+  <meta name="theme-color" content="#dedede">
   <title>{% block title %}LabSpace{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
+  <div class="app-shell">
   <header class="site-header">
-    <a class="brand" href="{% url 'home' %}"><span class="brand-block" aria-hidden="true"></span>LabSpace</a>
+    <a class="brand" href="{% url 'home' %}">LabSpace<span class="brand-mark" aria-hidden="true">LS</span></a>
     <nav aria-label="Main navigation">
       {% if request.session.space_id %}
       <a href="{% url 'dashboard' space_id=request.session.space_id %}">My room</a>
       <form method="post" action="{% url 'exit_space' %}">{% csrf_token %}<button class="text-button" type="submit">Lock room</button></form>
-      {% else %}<span class="quiet">Your files. Six months.</span>{% endif %}
+      {% else %}<span class="quiet">06 months</span>{% endif %}
     </nav>
   </header>
   <main class="page">{% if messages %}<div class="messages" aria-live="polite">{% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}</div>{% endif %}{% block content %}{% endblock %}</main>
-  <footer class="site-footer">TXT / JPG / PNG / PDF <span>20 MB per file · 100 MB per room</span></footer>
+  </div>
+  <footer class="site-footer"><span>TXT · images · PDF<small>20 MB per file / 100 MB per room</small></span><span class="footer-mark" aria-hidden="true">↗</span></footer>
   {% block js %}{% endblock %}
 </body>
 </html>

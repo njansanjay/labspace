@@ -1,18 +1,21 @@
-﻿{% extends 'base.html' %}
+{% extends 'base.html' %}
+{% load static %}
 {% block title %}LabSpace{% endblock %}
 {% block content %}
-<section class="home-heading"><p class="eyebrow">A SMALL SPACE FOR YOUR SEMESTER</p><h1>Save here. Open anywhere.</h1><p class="quiet">No account. Just a room code.</p></section>
+<section class="home-heading"><h1>Your files.<br>One space.</h1><div class="home-caption"><span>No account needed</span><span class="tiny-badge">6 MONTHS</span></div></section>
+<div class="entry-tabs" role="tablist" aria-label="Room access"><button class="entry-tab" id="joinTab" type="button" role="tab" aria-selected="true" aria-controls="joinPanel">Enter code</button><button class="entry-tab" id="createTab" type="button" role="tab" aria-selected="false" aria-controls="createPanel" tabindex="-1">Create room</button></div>
 <div class="entry-grid">
-<section class="panel"><h2>Create a room</h2><p class="quiet">Start a fresh space for your lab.</p>
+<section class="panel entry-panel" id="createPanel" role="tabpanel" aria-labelledby="createTab"><h2 class="sr-only">Create a room</h2>
 <form method="post" action="{% url 'create_space' %}">{% csrf_token %}
 {% include 'core/fields.html' with form=create_form %}
 <p class="hint">Password is optional. Without one, anyone with the code can edit this room.</p>
 <button class="button primary full" type="submit">Create room</button>
 </form></section>
-<section class="panel"><h2>Join a room</h2><p class="quiet">Pick up where you left off.</p>
+<section class="panel entry-panel" id="joinPanel" role="tabpanel" aria-labelledby="joinTab"><h2 class="sr-only">Join a room</h2>
 <form method="post" action="{% url 'open_space' %}">{% csrf_token %}
 {% include 'core/fields.html' with form=join_form %}
 <button class="button full" type="submit">Open room</button>
-</form><p class="hint">Keep your room code. All contents expire six months after creation.</p></section>
+</form><p class="hint entry-hint">Keep your code. Open your room on any device.</p></section>
 </div>
 {% endblock %}
+{% block js %}<script src="{% static 'js/home.js' %}" defer></script>{% endblock %}
