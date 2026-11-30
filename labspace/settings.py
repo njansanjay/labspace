@@ -18,6 +18,22 @@ SECRET_KEY = os.getenv('SECRET_KEY', 'local-development-only-change-before-hosti
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG', 'True').lower() in ('true', '1', 't')
 
+# Send production exceptions to Render's logs as well as Django's handlers.
+# Without this, DEBUG=False hides the traceback and only Gunicorn's 500 access
+# entry is visible, making storage failures impossible to diagnose remotely.
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {'console': {'class': 'logging.StreamHandler'}},
+    'loggers': {
+        'django.request': {
+            'handlers': ['console'],
+            'level': 'ERROR',
+            'propagate': False,
+        },
+    },
+}
+
 if not DEBUG and SECRET_KEY == 'local-development-only-change-before-hosting':
     raise RuntimeError('Set SECRET_KEY before running in production.')
 ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1,[::1]').split(',')
